@@ -1,0 +1,56 @@
+<h1>Forecast</h1>
+<p>Enter an address to retrieve the current weather and extended forecast.</p>
+
+<% if flash[:alert] %>
+  <div class="alert"><%= flash[:alert] %></div>
+<% end %>
+
+<%= form_with url: forecast_path, method: :get, local: true do |f| %>
+  <div class="form-group">
+    <label for="address">Address</label>
+    <input type="text" id="address" name="address" value="<%= params[:address] %>" placeholder="e.g. 1 Apple Park Way, Cupertino, CA">
+  </div>
+  <button type="submit">Get forecast</button>
+<% end %>
+
+<% if @forecast %>
+  <div class="forecast">
+    <h2>
+      <%= @resolved_address %>
+      <% if @from_cache %>
+        <span class="cache-badge">From cache (30 min)</span>
+      <% end %>
+    </h2>
+    <div class="temp"><%= @forecast.current_temperature_f %>°F</div>
+    <div class="meta">
+      <%= @forecast.condition %>
+      <% if @forecast.high_f.present? || @forecast.low_f.present? %>
+        — High <%= @forecast.high_f %>°F / Low <%= @forecast.low_f %>°F
+      <% end %>
+    </div>
+
+    <% if @forecast.daily_forecasts.present? %>
+      <div class="daily">
+        <h3>7-day forecast</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>High</th>
+              <th>Low</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @forecast.daily_forecasts.each do |day| %>
+              <tr>
+                <td><%= day[:date] %></td>
+                <td><%= day[:high_f] %>°F</td>
+                <td><%= day[:low_f] %>°F</td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% end %>
+  </div>
+<% end %>
